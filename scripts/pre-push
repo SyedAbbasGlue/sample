@@ -6,18 +6,28 @@ echo "🚀 Running pre-push checks..."
 echo "🧪 Running all tests..."
 ./gradlew clean test
 
-# Check code coverage (80% minimum)
-echo "📊 Verifying code coverage..."
+if [ $? -ne 0 ]; then
+    echo "❌ Tests failed!"
+    exit 1
+fi
+
+# Verify 80% code coverage
+echo "📊 Verifying 80% code coverage..."
 ./gradlew jacocoTestCoverageVerification
 
-# Check formatting (without modifying)
+if [ $? -ne 0 ]; then
+    echo "❌ Code coverage below 80%! Push blocked."
+    echo "📊 View report: build/reports/jacoco/test/html/index.html"
+    exit 1
+fi
+
+# Check code formatting (without modifying files)
 echo "📝 Checking code formatting..."
 ./gradlew spotlessCheck
 
-status=$?
-
-if [ $status -ne 0 ]; then
-    echo "❌ Pre-push checks failed!"
+if [ $? -ne 0 ]; then
+    echo "❌ Code formatting violations found!"
+    echo "💡 Run: ./gradlew spotlessApply"
     exit 1
 fi
 
