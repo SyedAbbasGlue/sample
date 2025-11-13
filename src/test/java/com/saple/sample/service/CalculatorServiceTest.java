@@ -21,35 +21,35 @@ class CalculatorServiceTest {
     assertEquals(-5, calculator.add(-2, -3));
   }
 
-  //  @Test
-  //  void testSubtract() {
-  //    assertEquals(1, calculator.subtract(3, 2));
-  //    assertEquals(-2, calculator.subtract(-1, 1));
-  //    assertEquals(10, calculator.subtract(5, -5));
-  //  }
-  //
-  //  @Test
-  //  void testMultiply() {
-  //    assertEquals(6, calculator.multiply(2, 3));
-  //    assertEquals(0, calculator.multiply(0, 5));
-  //    assertEquals(-10, calculator.multiply(-2, 5));
-  //  }
-  //
-  //  @Test
-  //  void testDivide() {
-  //    assertEquals(2.0, calculator.divide(4, 2));
-  //    assertEquals(2.5, calculator.divide(5, 2));
-  //    assertEquals(-2.0, calculator.divide(-4, 2));
-  //  }
+  @Test
+  void testSubtract() {
+    assertEquals(1, calculator.subtract(3, 2));
+    assertEquals(-2, calculator.subtract(-1, 1));
+    assertEquals(10, calculator.subtract(5, -5));
+  }
 
-  //  @Test
-  //  void testDivideByZero() {
-  //    assertThrows(
-  //        IllegalArgumentException.class,
-  //        () -> {
-  //          calculator.divide(5, 0);
-  //        });
-  //  }
+  @Test
+  void testMultiply() {
+    assertEquals(6, calculator.multiply(2, 3));
+    assertEquals(0, calculator.multiply(0, 5));
+    assertEquals(-10, calculator.multiply(-2, 5));
+  }
+
+  @Test
+  void testDivide() {
+    assertEquals(2.0, calculator.divide(4, 2));
+    assertEquals(2.5, calculator.divide(5, 2));
+    assertEquals(-2.0, calculator.divide(-4, 2));
+  }
+
+  @Test
+  void testDivideByZero() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> {
+          calculator.divide(5, 0);
+        });
+  }
 
   @Test
   void testIsEven() {
