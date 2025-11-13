@@ -1,0 +1,120 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.7'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.diffplug.spotless' version '6.25.0'
+	id 'jacoco'
+}
+
+group = 'com.saple'
+version = '0.0.1-SNAPSHOT'
+description = 'Application Service'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	compileOnly 'org.projectlombok:lombok'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+	runtimeOnly 'org.postgresql:postgresql'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+
+// ==================== SPOTLESS CODE FORMATTER ====================
+spotless {
+	java {
+		target 'src/**/*.java'
+
+		// Google Java Format - automatically downloads style guide
+		googleJavaFormat('1.22.0')
+
+		// Additional formatting
+		removeUnusedImports()
+		trimTrailingWhitespace()
+		endWithNewline()
+
+		// Import ordering
+		importOrder('java', 'javax', 'org', 'com', '')
+	}
+
+	groovyGradle {
+		target '*.gradle'
+		greclipse()
+	}
+}
+
+// ==================== JACOCO CODE COVERAGE ====================
+jacoco {
+	toolVersion = '0.8.13'  // Required for Java 21+ support
+}
+
+test {
+	useJUnitPlatform()
+	finalizedBy jacocoTestReport
+}
+
+jacocoTestReport {
+	dependsOn test
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+// Enforce 80% minimum code coverage
+jacocoTestCoverageVerification {
+	dependsOn jacocoTestReport
+	violationRules {
+		rule {
+			limit {
+				counter = 'LINE'
+				minimum = 0.80
+			}
+		}
+		rule {
+			limit {
+				counter = 'BRANCH'
+				minimum = 0.80
+			}
+		}
+	}
+}
+
+check.dependsOn jacocoTestCoverageVerification
+
+// ==================== GIT HOOKS INSTALLATION ====================
+task installGitHooks(type: Copy) {
+	description = 'Copies git hooks from scripts folder to .git/hooks'
+	from new File(rootProject.rootDir, 'scripts')
+	into new File(rootProject.rootDir, '.git/hooks')
+	fileMode 0775
+}
+
+// Automatically install hooks when building or testing
+tasks.named('build') {
+	dependsOn installGitHooks
+}
+
+tasks.named('test') {
+	dependsOn installGitHooks
+}

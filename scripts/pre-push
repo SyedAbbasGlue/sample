@@ -1,0 +1,25 @@
+#!/bin/sh
+
+echo "🚀 Running pre-push checks..."
+
+# Run all tests
+echo "🧪 Running all tests..."
+./gradlew clean test
+
+# Check code coverage (80% minimum)
+echo "📊 Verifying code coverage..."
+./gradlew jacocoTestCoverageVerification
+
+# Check formatting (without modifying)
+echo "📝 Checking code formatting..."
+./gradlew spotlessCheck
+
+status=$?
+
+if [ $status -ne 0 ]; then
+    echo "❌ Pre-push checks failed!"
+    exit 1
+fi
+
+echo "✅ All pre-push checks passed!"
+exit 0
